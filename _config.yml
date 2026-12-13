@@ -29,19 +29,15 @@ description: >-                        # used by seo meta and the atom feed
   Meu blog pessoal, com informações técnicas e algumas reflexões.
 
 # fill in the protocol & hostname for your site, e.g., 'https://username.github.io'
-url: 'https://nunesabreu.github.io'
+url: 'https://nunesabreu.dev'
 
 github:
   username: nunesabreu             # change to your github username
-
-twitter:
-  username: twitter_username            # change to your twitter username
 
 social:
   # Change to your full name.
   # It will be displayed as the default author of the posts and the copyright owner in the Footer
   name: Nunes Aguiar de Abreu
-  email: nunesabreu@gmail.com             # change to your email address
   links:
     # The first element serves as the copyright owner's link
     # - https://twitter.com/username      # change to your twitter homepage
@@ -92,25 +88,7 @@ avatar: '/assets/img/avatar3.jpg'
 toc: true
 
 comments:
-  active: 'cusdis'        # The global switch for posts comments, e.g., 'disqus'.  Keep it empty means disable
-  # The active options are as follows:
-  #disqus:
-  #  comments: true
-  #  shortname: blog-do-nu   # fill with the Disqus shortname. › https://help.disqus.com/en/articles/1717111-what-s-a-shortname
-  # utterances settings › https://utteranc.es/
-  #utterances:
-  #  repo: nunesabreu/nunesabreu.github.io        # <gh-username>/<repo>
-  #  issue_term: title   # < url | pathname | title | ...>
-  # Giscus options › https://giscus.app
-  #giscus:
-  #  repo:             # <gh-username>/<repo>
-  #  repo_id:
-  #  category:
-  #  category_id:
-  #  mapping:          # optional, default to 'pathname'
-  #  input_position:   # optional, default to 'bottom'
-  #  lang:             # optional, default to the value of `site.lang`
-  #commentbox: 5760779328421888-proj   # project id
+  active: 'cusdis'        # Provedor de comentários (arquivo em _includes/comments/). Vazio desativa.
   cusdis:
     cusdis_app_id: d1b615c5-105a-4253-9f04-f3e34782df86 
 
@@ -175,6 +153,8 @@ defaults:
 
 sass:
   style: compressed
+  # O tema usa @import, que o Dart Sass marca como obsoleto; silencia o aviso no build
+  silence_deprecations: [import]
 
 compress_html:
   clippings: all
@@ -194,6 +174,8 @@ exclude:
   - gulpfile.js
   - node_modules
   - package*.json
+  - vendor
+  - docker-compose.yml
 
 jekyll-archives:
   enabled: [categories, tags]

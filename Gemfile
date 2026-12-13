@@ -18,6 +18,9 @@ end
 # Performance-booster for watching directories on Windows
 gem "wdm", "~> 0.1.1", :install_if => Gem.win_platform?
 
-# Jekyll <= 4.2.0 compatibility with Ruby 3.0
+# Servidor local (jekyll serve) no Ruby 3+
 gem "webrick", "~> 1.7"
+
+# Removidos da biblioteca padrão a partir do Ruby 3.4 (usados pelo Liquid)
+gem "bigdecimal"
 

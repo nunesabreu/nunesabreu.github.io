@@ -60,7 +60,7 @@ Como se em todo o rancho estivesse pairando
 Um divino e iluminado véu.
 ```
 
-![natal](/assets/img/natal.png)
+![natal](/assets/img/natal.webp)
 
 ```
 E, por isso, toda noite 
@@ -86,7 +86,7 @@ E assim ele seguia,
 Tocando sua vida adiante
 ```
 
-![burro-trabalhando](/assets/img/burro_trabalhando.png)
+![burro-trabalhando](/assets/img/burro_trabalhando.webp)
 
 ```
 Mas, um dia, quando sol despontava no horizonte, 
@@ -110,7 +110,7 @@ E no jovem jumento deslumbrado,
 Jesus Cristo ia sentado.
 ```
 
-![burro-trabalhando](/assets/img/jesus-over-donkey.png)
+![jesus-sobre-jumento](/assets/img/jesus-over-donkey.webp)
 
 ```
 Resolvi escrever esta estória porque, 

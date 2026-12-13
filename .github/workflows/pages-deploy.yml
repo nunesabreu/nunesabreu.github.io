@@ -7,6 +7,15 @@ on:
       - .gitignore
       - README.md
       - LICENSE
+  workflow_dispatch:   # permite disparar o deploy manualmente pela aba Actions
+
+# Evita dois deploys simultâneos brigando pelo branch gh-pages
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # necessário para o push no branch gh-pages
 
 jobs:
   continuous-delivery:
@@ -15,14 +24,14 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0  # for posts's lastmod
 
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 2.7
+          ruby-version: '3.3'
           bundler-cache: true
 
       - name: Deploy

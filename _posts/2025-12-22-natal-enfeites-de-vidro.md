@@ -12,7 +12,7 @@ tags: [motivação, leitura, natal]
 slug: enfeites-de-vidro
 permalink: /reflexoes/enfeites-de-vidro/
 image: 
-    src: /assets/img/enfeites_de_vidro.png
+    src: /assets/img/enfeites_de_vidro.webp
 image_alt: Enfeites de vidro refletindo luz em uma árvore de Natal
 toc: false
 reading_time: true

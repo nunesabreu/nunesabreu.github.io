@@ -1,0 +1,23 @@
+# Ambiente local do blog, sem precisar instalar Ruby na máquina.
+#
+#   docker compose up                 -> servidor em http://localhost:4000 (recarrega ao salvar)
+#   docker compose run --rm blog bash tools/deploy.sh --dry-run
+#       -> build de produção + verificação de links/HTML, exatamente como o GitHub faz (não publica nada)
+#
+# As gems ficam em vendor/bundle (ignorado pelo git), então só a primeira execução é demorada.
+services:
+  blog:
+    image: ruby:3.3
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /site
+    volumes:
+      - .:/site
+    environment:
+      HOME: /tmp
+      BUNDLE_PATH: /site/vendor/bundle
+    ports:
+      - "4000:4000"     # site
+      - "35729:35729"   # livereload
+    entrypoint: ["bash", "-c", "bundle install --quiet && exec \"$$@\"", "--"]
+    command: ["bundle", "exec", "jekyll", "serve", "-H", "0.0.0.0", "--livereload", "--drafts"]
+

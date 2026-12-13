@@ -6,7 +6,6 @@ pannel_includes:
 tail_includes:
   - related-posts
   - post-nav
-  - comments
 ---
 
 {% include lang.html %}
@@ -99,12 +98,7 @@ tail_includes:
 <div class="post-tail-wrapper text-muted">
 
   <!-- Comentários -->
-  {%- if page.id -%}
-    <!-- Se o artigo tiver "comments: false" definido, não mostrar comentários -->
-    {% if page.comments != false %}
-        {% include cusdis.html %}
-    {% endif %}
-  {%- endif -%}
+  {% include comments.html %}
 
   <!-- categories -->
   {% if page.categories.size > 0 %}
@@ -152,24 +146,3 @@ tail_includes:
   </div><!-- .post-tail-bottom -->
 
 </div><!-- div.post-tail-wrapper -->
-
-<!--
-<script src="https://utteranc.es/client.js"
-        repo="nunesabreu/nunesabreu.github.io"
-        issue-term="title"
-        theme="github-dark"
-        crossorigin="anonymous"
-        async>
-</script>
--->
-
-{%- if page.id -%}
-<!--Every article has a id, but special pages don't unless you set manually.
-This prevents Cusdis from appear everywhere-->
-
-<!-- ## Não encontrei uma forma de fazer o commentbox aceitar comentários anônimos
-<div class="commentbox"></div>
-<script src="https://unpkg.com/commentbox.io/dist/commentBox.min.js"></script>
-<script>commentBox('5760779328421888-proj')</script> -->
-
-{%- endif -%}
