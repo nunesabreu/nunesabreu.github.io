@@ -88,7 +88,7 @@ avatar: '/assets/img/avatar3.jpg'
 toc: true
 
 comments:
-  active: 'cusdis'        # Provedor de comentários (arquivo em _includes/comments/). Vazio desativa.
+  active: ''        # Desativado: cusdis.com saiu do ar (dez/2026). Provedor de comentários (arquivo em _includes/comments/). Vazio desativa.
   cusdis:
     cusdis_app_id: d1b615c5-105a-4253-9f04-f3e34782df86 
 
