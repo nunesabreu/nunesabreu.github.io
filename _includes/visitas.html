@@ -20,7 +20,7 @@
   fetch(api + '/api/v', {
     method: 'POST',
     keepalive: true,
-    headers: { 'Content-Type': 'text/plain' }, // evita a requisição extra de CORS
+    headers: { 'Content-Type': 'text/plain' }, /* evita a requisição extra de CORS */
     body: JSON.stringify({
       p: location.pathname,
       t: document.title,
@@ -33,7 +33,7 @@
     .then(function (d) { if (d && d.id) visita = d; })
     .catch(function () {});
 
-  // Tempo na página: enviado uma vez, quando a pessoa sai ou troca de aba
+  /* Tempo na página: enviado uma vez, quando a pessoa sai ou troca de aba */
   function fim() {
     if (enviado || !visita || !navigator.sendBeacon) return;
     enviado = true;

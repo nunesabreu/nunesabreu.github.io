@@ -58,7 +58,7 @@
   var respostaA = null;
   var fmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeStyle: 'short' });
 
-  // Lembra nome e e-mail para o próximo comentário
+  /* Lembra nome e e-mail para o próximo comentário */
   try {
     var salvo = JSON.parse(localStorage.getItem('comentario-autor') || '{}');
     if (salvo.nome) form.nome.value = salvo.nome;
@@ -68,7 +68,7 @@
   function el(tag, classe, texto) {
     var e = document.createElement(tag);
     if (classe) e.className = classe;
-    if (texto !== undefined) e.textContent = texto; // textContent: nunca interpreta HTML
+    if (texto !== undefined) e.textContent = texto; /* textContent: nunca interpreta HTML */
     return e;
   }
 
