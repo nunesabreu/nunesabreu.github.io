@@ -1,6 +1,6 @@
 <!-- Seletor de comentários: usa o provedor definido em site.comments.active.
      Páginas especiais não têm page.id; posts com "comments: false" não exibem comentários. -->
-{% if page.id and page.comments and site.comments.active %}
+{% if page.id and page.comments and site.comments.active and site.comments.active != empty %}
   {% capture path %}comments/{{ site.comments.active }}.html{% endcapture %}
   {% include {{ path }} %}
 {% endif %}
