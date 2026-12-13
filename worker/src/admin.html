@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Painel · Blog do Nu</title>
+<style>
+  :root {
+    --bg: #111111;
+    --surface: #191919;
+    --surface-2: #222222;
+    --border: #303030;
+    --baseline: #474747;
+    --text: #efefef;
+    --text-2: #9c9c9c;
+    --series: #338ced;
+    --accent: #338ced;
+    --good: #53c556;
+    --danger: #f2615c;
+    --radius: 10px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.45; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    padding: 14px 24px; border-bottom: 1px solid var(--border); background: var(--surface);
+    position: sticky; top: 0; z-index: 5;
+  }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  nav { display: flex; gap: 4px; }
+  nav button, .seg button {
+    background: none; border: 1px solid transparent; color: var(--text-2); padding: 6px 12px;
+    border-radius: 8px; cursor: pointer; font: inherit;
+  }
+  nav button[aria-selected="true"], .seg button[aria-pressed="true"] {
+    color: var(--text); background: var(--surface-2); border-color: var(--border);
+  }
+  .badge {
+    display: inline-block; min-width: 18px; padding: 0 6px; margin-left: 4px; border-radius: 9px;
+    background: var(--danger); color: #fff; font-size: 11px; line-height: 18px; text-align: center;
+  }
+  main { max-width: 1200px; margin: 0 auto; padding: 20px 24px 60px; }
+  section[hidden] { display: none; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+  .seg { display: inline-flex; gap: 2px; padding: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .card h2 { font-size: 13px; font-weight: 600; margin: 0 0 12px; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .tile .valor { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tile .rotulo { color: var(--text-2); font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; margin-top: 12px; }
+  .chart-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .linkbtn { background: none; border: none; color: var(--accent); cursor: pointer; font: inherit; padding: 0; }
+  #grafico { position: relative; }
+  #grafico svg { display: block; width: 100%; height: 240px; }
+  .tooltip {
+    position: absolute; pointer-events: none; background: var(--surface-2); border: 1px solid var(--baseline);
+    border-radius: 8px; padding: 8px 10px; font-size: 13px; white-space: nowrap; transform: translate(-50%, -100%);
+    box-shadow: 0 4px 16px rgba(0,0,0,.4);
+  }
+  .tooltip b { font-variant-numeric: tabular-nums; }
+  .rank { list-style: none; margin: 0; padding: 0; }
+  .rank li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 5px 0; }
+  .rank .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rank .n { color: var(--text-2); font-variant-numeric: tabular-nums; text-align: right; }
+  .rank .barra { grid-column: 1 / -1; height: 6px; border-radius: 0 3px 3px 0; background: var(--series); min-width: 2px; }
+  .vazio { color: var(--text-2); padding: 8px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--text-2); font-weight: 500; position: sticky; top: 0; background: var(--surface); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tabela-wrap { overflow-x: auto; }
+  .muted { color: var(--text-2); }
+  .small { font-size: 12px; }
+  input, textarea, select {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 10px; font: inherit;
+  }
+  input:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button.acao {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 12px; cursor: pointer; font: inherit;
+  }
+  button.acao:hover { border-color: var(--baseline); }
+  button.acao.ok { color: var(--good); }
+  button.acao.perigo { color: var(--danger); }
+  .comentario { margin-bottom: 12px; }
+  .comentario .topo { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin-bottom: 8px; }
+  .comentario .texto { white-space: pre-wrap; word-break: break-word; margin: 0 0 12px; }
+  .comentario .acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .comentario textarea { width: 100%; min-height: 80px; margin: 10px 0 8px; }
+  .autor-admin { color: var(--accent); }
+  #erro { display: none; margin-bottom: 12px; border-color: var(--danger); color: var(--danger); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Painel · Blog do Nu</h1>
+  <nav role="tablist">
+    <button role="tab" data-aba="geral" aria-selected="true">Visão geral</button>
+    <button role="tab" data-aba="acessos" aria-selected="false">Acessos</button>
+    <button role="tab" data-aba="comentarios" aria-selected="false">Comentários <span id="badge" class="badge" hidden></span></button>
+  </nav>
+</header>
+
+<main>
+  <div id="erro" class="card"></div>
+
+  <!-- ===================== Visão geral ===================== -->
+  <section id="aba-geral">
+    <div class="toolbar">
+      <div class="seg" id="periodo">
+        <button data-dias="1" aria-pressed="false">Hoje</button>
+        <button data-dias="7" aria-pressed="false">7 dias</button>
+        <button data-dias="30" aria-pressed="true">30 dias</button>
+        <button data-dias="90" aria-pressed="false">90 dias</button>
+        <button data-dias="365" aria-pressed="false">1 ano</button>
+      </div>
+    </div>
+
+    <div class="tiles">
+      <div class="card tile"><div class="rotulo">Visitas</div><div class="valor" id="t-visitas">–</div></div>
+      <div class="card tile"><div class="rotulo">Visitantes (IPs únicos)</div><div class="valor" id="t-visitantes">–</div></div>
+      <div class="card tile"><div class="rotulo">Tempo médio na página</div><div class="valor" id="t-tempo">–</div></div>
+      <div class="card tile"><div class="rotulo">Comentários aguardando</div><div class="valor" id="t-pendentes">–</div></div>
+    </div>
+
+    <div class="card">
+      <div class="chart-head">
+        <h2>Visitas por dia</h2>
+        <button class="linkbtn small" id="alternar-tabela">Ver tabela</button>
+      </div>
+      <div id="grafico"></div>
+      <div id="tabela-dias" class="tabela-wrap" hidden></div>
+    </div>
+
+    <div class="grid">
+      <div class="card"><h2>Páginas mais vistas</h2><ul class="rank" id="r-paginas"></ul></div>
+      <div class="card"><h2>Países</h2><ul class="rank" id="r-paises"></ul></div>
+      <div class="card"><h2>Cidades</h2><ul class="rank" id="r-cidades"></ul></div>
+      <div class="card"><h2>Origem (sites externos)</h2><ul class="rank" id="r-origens"></ul></div>
+      <div class="card"><h2>Navegadores</h2><ul class="rank" id="r-navegadores"></ul></div>
+      <div class="card"><h2>Sistemas</h2><ul class="rank" id="r-sistemas"></ul></div>
+      <div class="card"><h2>Dispositivos</h2><ul class="rank" id="r-dispositivos"></ul></div>
+    </div>
+  </section>
+
+  <!-- ===================== Acessos ===================== -->
+  <section id="aba-acessos" hidden>
+    <div class="toolbar">
+      <form id="filtro-ip" style="display:flex; gap:8px">
+        <input id="ip" placeholder="Filtrar por IP" autocomplete="off" spellcheck="false">
+        <button class="acao" type="submit">Filtrar</button>
+        <button class="acao" type="button" id="limpar-ip">Limpar</button>
+      </form>
+      <span class="muted small">Clique num IP para ver todos os acessos dele.</span>
+    </div>
+    <div class="card tabela-wrap">
+      <table>
+        <thead><tr>
+          <th>Data/hora</th><th>IP</th><th>Local</th><th>Provedor</th><th>Página</th>
+          <th>Origem</th><th>Navegador</th><th>Dispositivo</th><th class="num">Tempo</th>
+        </tr></thead>
+        <tbody id="acessos"></tbody>
+      </table>
+      <div style="margin-top:12px"><button class="acao" id="mais">Carregar mais</button></div>
+    </div>
+  </section>
+
+  <!-- ===================== Comentários ===================== -->
+  <section id="aba-comentarios" hidden>
+    <div class="toolbar">
+      <div class="seg" id="status">
+        <button data-status="pendente" aria-pressed="true">Aguardando aprovação</button>
+        <button data-status="aprovado" aria-pressed="false">Publicados</button>
+      </div>
+    </div>
+    <div id="lista-comentarios"></div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const TZ = "America/Sao_Paulo";
+  const fmtNum = new Intl.NumberFormat("pt-BR");
+  const fmtDataHora = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, dateStyle: "short", timeStyle: "medium" });
+  const nomePais = (() => {
+    try { const d = new Intl.DisplayNames(["pt-BR"], { type: "region" }); return (c) => (c ? d.of(c) || c : ""); }
+    catch { return (c) => c || ""; }
+  })();
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const tituloCurto = (t, path) => (t || "").replace(/\s*\|\s*Blog do Nu$/, "") || path;
+  const duracao = (s) => {
+    if (s === null || s === undefined) return "–";
+    s = Math.round(s);
+    return s < 60 ? `${s}s` : `${Math.floor(s / 60)}min ${String(s % 60).padStart(2, "0")}s`;
+  };
+
+  async function api(path, opts = {}) {
+    const res = await fetch(path, { ...opts, headers: { "X-Admin": "1", "Content-Type": "application/json", ...(opts.headers || {}) } });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.erro || `Erro ${res.status}`);
+    return data;
+  }
+  function mostrarErro(e) {
+    const el = $("#erro");
+    el.textContent = e ? `Não foi possível carregar: ${e.message}` : "";
+    el.style.display = e ? "block" : "none";
+  }
+
+  // ---------- Abas ----------
+  document.querySelectorAll("nav button").forEach((b) =>
+    b.addEventListener("click", () => abrirAba(b.dataset.aba))
+  );
+  function abrirAba(nome) {
+    document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", b.dataset.aba === nome));
+    document.querySelectorAll("main > section").forEach((s) => (s.hidden = s.id !== `aba-${nome}`));
+    if (nome === "acessos" && !$("#acessos").children.length) carregarAcessos(true);
+    if (nome === "comentarios") carregarComentarios();
+  }
+
+  // ======================================================================
+  // Visão geral
+  // ======================================================================
+  let dias = 30;
+  let ultimoResumo = null;
+  $("#periodo").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    dias = Number(b.dataset.dias);
+    $("#periodo").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    carregarResumo();
+  });
+
+  async function carregarResumo() {
+    try {
+      const r = await api(`/admin/api/resumo?dias=${dias}`);
+      ultimoResumo = r;
+      mostrarErro(null);
+      $("#t-visitas").textContent = fmtNum.format(r.totais.visitas || 0);
+      $("#t-visitantes").textContent = fmtNum.format(r.totais.visitantes || 0);
+      $("#t-tempo").textContent = duracao(r.totais.tempo_medio);
+      $("#t-pendentes").textContent = fmtNum.format(r.comentariosPendentes);
+      const badge = $("#badge");
+      badge.hidden = !r.comentariosPendentes;
+      badge.textContent = r.comentariosPendentes;
+
+      const serie = preencherDias(r.porDia, r.dias);
+      desenharGrafico(serie);
+      desenharTabelaDias(serie);
+
+      ranking("#r-paginas", r.paginas, (x) => `<a href="${esc(x.nome)}" target="_blank" rel="noopener" title="${esc(x.nome)}">${esc(tituloCurto(x.titulo, x.nome))}</a>`);
+      ranking("#r-paises", r.paises, (x) => esc(x.nome ? `${nomePais(x.nome)} (${x.nome})` : "Desconhecido"));
+      ranking("#r-cidades", r.cidades, (x) => {
+        const [cidade, pais] = x.nome.split("|");
+        return esc(cidade ? `${cidade}${pais ? ` · ${pais}` : ""}` : "Desconhecida");
+      });
+      ranking("#r-origens", r.origens, (x) => esc(x.nome || "Acesso direto / interno"));
+      ranking("#r-navegadores", r.navegadores, (x) => esc(x.nome || "–"));
+      ranking("#r-sistemas", r.sistemas, (x) => esc(x.nome || "–"));
+      ranking("#r-dispositivos", r.dispositivos, (x) => esc(x.nome || "–"));
+    } catch (e) { mostrarErro(e); }
+  }
+
+  // Garante um ponto por dia (dias sem visita = 0), no fuso de Brasília
+  function preencherDias(linhas, n) {
+    const mapa = new Map(linhas.map((l) => [l.dia, l]));
+    const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: TZ });
+    const out = [];
+    for (let i = n - 1; i >= 0; i--) {
+      const dia = fmt.format(new Date(Date.now() - i * 86400000));
+      const l = mapa.get(dia);
+      out.push({ dia, visitas: l ? l.visitas : 0, visitantes: l ? l.visitantes : 0 });
+    }
+    return out;
+  }
+  const rotuloDia = (iso, opts = { day: "2-digit", month: "2-digit" }) =>
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString("pt-BR", { timeZone: "UTC", ...opts });
+
+  function escalaBonita(max) {
+    if (max <= 4) return { topo: 4, passo: 1 };
+    const bruto = max / 4;
+    const mag = 10 ** Math.floor(Math.log10(bruto));
+    const passo = [1, 2, 2.5, 5, 10].map((f) => f * mag).find((p) => p >= bruto);
+    return { topo: Math.ceil(max / passo) * passo, passo };
+  }
+
+  function desenharGrafico(serie) {
+    const box = $("#grafico");
+    const W = Math.max(box.clientWidth, 320), H = 240;
+    const m = { t: 12, r: 8, b: 26, l: 40 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const max = Math.max(...serie.map((d) => d.visitas), 0);
+    const { topo, passo } = escalaBonita(max);
+    const banda = pw / serie.length;
+    const larg = Math.max(Math.min(24, banda - 2), 1);
+    const y = (v) => m.t + ph - (v / topo) * ph;
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Visitas por dia nos últimos ${serie.length} dias">`;
+    for (let v = 0; v <= topo; v += passo) {
+      const yy = y(v);
+      if (v > 0) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}" stroke="var(--border)" stroke-width="1"/>`;
+      svg += `<text x="${m.l - 8}" y="${yy + 4}" text-anchor="end" fill="var(--text-2)" font-size="11">${fmtNum.format(v)}</text>`;
+    }
+    serie.forEach((d, i) => {
+      const cx = m.l + banda * i + banda / 2;
+      const x0 = cx - larg / 2;
+      const h = (d.visitas / topo) * ph;
+      if (h > 0) {
+        const r = Math.min(4, h, larg / 2);
+        const yt = m.t + ph - h, yb = m.t + ph;
+        svg += `<path fill="var(--series)" d="M${x0},${yb} V${yt + r} Q${x0},${yt} ${x0 + r},${yt} H${x0 + larg - r} Q${x0 + larg},${yt} ${x0 + larg},${yt + r} V${yb} Z"/>`;
+      }
+      // Área de hover maior que a barra
+      svg += `<rect class="hit" data-i="${i}" x="${m.l + banda * i}" y="${m.t}" width="${banda}" height="${ph}" fill="transparent"/>`;
+    });
+    svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${m.t + ph}" y2="${m.t + ph}" stroke="var(--baseline)" stroke-width="1"/>`;
+
+    // Poucos rótulos no eixo X para não colidirem
+    const passoX = Math.max(1, Math.ceil(serie.length / Math.max(2, Math.floor(pw / 70))));
+    for (let i = serie.length - 1; i >= 0; i -= passoX) {
+      const cx = m.l + banda * i + banda / 2;
+      const anchor = i === serie.length - 1 && serie.length > 1 ? "end" : "middle";
+      const xx = anchor === "end" ? Math.min(cx + larg / 2, W - m.r) : Math.max(cx, m.l + 16);
+      svg += `<text x="${xx}" y="${H - 6}" text-anchor="${anchor}" fill="var(--text-2)" font-size="11">${rotuloDia(serie[i].dia)}</text>`;
+    }
+    svg += `</svg><div class="tooltip" hidden></div>`;
+    box.innerHTML = svg;
+
+    const tip = box.querySelector(".tooltip");
+    box.querySelectorAll(".hit").forEach((r) => {
+      r.addEventListener("mouseenter", () => {
+        const d = serie[Number(r.dataset.i)];
+        const rb = r.getBoundingClientRect(), bb = box.getBoundingClientRect();
+        const h = (d.visitas / topo) * ph;
+        tip.innerHTML = `${esc(rotuloDia(d.dia, { weekday: "short", day: "2-digit", month: "short" }))}<br>` +
+          `<b>${fmtNum.format(d.visitas)}</b> visitas · <b>${fmtNum.format(d.visitantes)}</b> visitantes`;
+        tip.style.left = `${Math.min(Math.max(rb.left - bb.left + rb.width / 2, 90), bb.width - 90)}px`;
+        tip.style.top = `${(m.t + ph - h) * (bb.height / H) - 8}px`;
+        tip.hidden = false;
+      });
+      r.addEventListener("mouseleave", () => (tip.hidden = true));
+    });
+  }
+
+  function desenharTabelaDias(serie) {
+    const linhas = [...serie].reverse().map((d) =>
+      `<tr><td>${esc(rotuloDia(d.dia, { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" }))}</td>` +
+      `<td class="num">${fmtNum.format(d.visitas)}</td><td class="num">${fmtNum.format(d.visitantes)}</td></tr>`
+    ).join("");
+    $("#tabela-dias").innerHTML = `<table><thead><tr><th>Dia</th><th class="num">Visitas</th><th class="num">Visitantes</th></tr></thead><tbody>${linhas}</tbody></table>`;
+  }
+  $("#alternar-tabela").addEventListener("click", (e) => {
+    const t = $("#tabela-dias"), g = $("#grafico");
+    t.hidden = !t.hidden; g.hidden = !t.hidden;
+    e.target.textContent = t.hidden ? "Ver tabela" : "Ver gráfico";
+  });
+  let redim;
+  window.addEventListener("resize", () => {
+    clearTimeout(redim);
+    redim = setTimeout(() => ultimoResumo && desenharGrafico(preencherDias(ultimoResumo.porDia, ultimoResumo.dias)), 150);
+  });
+
+  function ranking(sel, itens, rotulo) {
+    const el = $(sel);
+    if (!itens.length) { el.innerHTML = `<li class="vazio">Sem dados no período</li>`; return; }
+    const max = itens[0].n;
+    el.innerHTML = itens.map((x) =>
+      `<li><span class="nome">${rotulo(x)}</span><span class="n">${fmtNum.format(x.n)}</span>` +
+      `<span class="barra" style="width:${(x.n / max) * 100}%"></span></li>`
+    ).join("");
+  }
+
+  // ======================================================================
+  // Acessos
+  // ======================================================================
+  let ultimoId = null;
+  async function carregarAcessos(reiniciar) {
+    if (reiniciar) { ultimoId = null; $("#acessos").innerHTML = ""; }
+    const ip = $("#ip").value.trim();
+    const qs = new URLSearchParams({ limite: 100 });
+    if (ip) qs.set("ip", ip);
+    if (ultimoId) qs.set("antes", ultimoId);
+    try {
+      const linhas = await api(`/admin/api/acessos?${qs}`);
+      mostrarErro(null);
+      if (!linhas.length && reiniciar) $("#acessos").innerHTML = `<tr><td colspan="9" class="vazio">Nenhum acesso encontrado</td></tr>`;
+      $("#acessos").insertAdjacentHTML("beforeend", linhas.map((a) => {
+        const local = [a.city, a.region, a.country && nomePais(a.country)].filter(Boolean).join(", ");
+        let origem = "";
+        if (a.referrer) { try { origem = new URL(a.referrer).hostname.replace(/^www\./, ""); } catch { origem = a.referrer; } }
+        return `<tr>
+          <td>${esc(fmtDataHora.format(new Date(a.ts)))}</td>
+          <td><button class="linkbtn ip" data-ip="${esc(a.ip)}">${esc(a.ip)}</button></td>
+          <td>${esc(local || "–")}</td>
+          <td class="small">${esc(a.as_org || "–")}</td>
+          <td><a href="${esc(a.path)}" target="_blank" rel="noopener" title="${esc(a.path)}">${esc(tituloCurto(a.title, a.path))}</a></td>
+          <td>${a.referrer ? `<a href="${esc(a.referrer)}" target="_blank" rel="noopener noreferrer" title="${esc(a.referrer)}">${esc(origem)}</a>` : `<span class="muted">–</span>`}</td>
+          <td title="${esc(a.user_agent)}">${esc(a.browser)} · ${esc(a.os)}</td>
+          <td>${esc(a.device)}${a.screen ? `<div class="muted small">${esc(a.screen)}</div>` : ""}</td>
+          <td class="num">${duracao(a.duration)}</td>
+        </tr>`;
+      }).join(""));
+      if (linhas.length) ultimoId = linhas[linhas.length - 1].id;
+      $("#mais").hidden = linhas.length < 100;
+    } catch (e) { mostrarErro(e); }
+  }
+  $("#filtro-ip").addEventListener("submit", (e) => { e.preventDefault(); carregarAcessos(true); });
+  $("#limpar-ip").addEventListener("click", () => { $("#ip").value = ""; carregarAcessos(true); });
+  $("#mais").addEventListener("click", () => carregarAcessos(false));
+  $("#acessos").addEventListener("click", (e) => {
+    const b = e.target.closest(".ip"); if (!b) return;
+    $("#ip").value = b.dataset.ip; carregarAcessos(true);
+  });
+
+  // ======================================================================
+  // Comentários
+  // ======================================================================
+  let status = "pendente";
+  $("#status").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    status = b.dataset.status;
+    $("#status").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    carregarComentarios();
+  });
+
+  async function carregarComentarios() {
+    const lista = $("#lista-comentarios");
+    try {
+      const itens = await api(`/admin/api/comentarios?status=${status}`);
+      mostrarErro(null);
+      if (!itens.length) {
+        lista.innerHTML = `<div class="card vazio">${status === "pendente" ? "Nenhum comentário aguardando aprovação." : "Nenhum comentário publicado ainda."}</div>`;
+        return;
+      }
+      lista.innerHTML = itens.map((c) => `
+        <div class="card comentario" data-id="${c.id}">
+          <div class="topo">
+            <strong class="${c.is_admin ? "autor-admin" : ""}">${esc(c.author)}${c.is_admin ? " (você)" : ""}</strong>
+            ${c.email ? `<a href="mailto:${esc(c.email)}" class="small">${esc(c.email)}</a>` : ""}
+            <span class="muted small">${esc(fmtDataHora.format(new Date(c.created_at)))}</span>
+            ${c.ip ? `<span class="muted small">IP ${esc(c.ip)}${c.country ? ` · ${esc(nomePais(c.country))}` : ""}</span>` : ""}
+          </div>
+          <div class="muted small" style="margin-bottom:8px">
+            em <a href="${esc(c.page_url || c.page_id)}" target="_blank" rel="noopener">${esc(c.page_title || c.page_id)}</a>
+            ${c.parent_author ? ` · resposta a ${esc(c.parent_author)}` : ""}
+          </div>
+          <p class="texto">${esc(c.content)}</p>
+          <div class="acoes">
+            ${c.approved ? "" : `<button class="acao ok" data-acao="aprovar">Aprovar</button>`}
+            <button class="acao" data-acao="responder">Responder</button>
+            <button class="acao perigo" data-acao="excluir">Excluir</button>
+          </div>
+        </div>`).join("");
+    } catch (e) { mostrarErro(e); }
+  }
+
+  $("#lista-comentarios").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-acao]"); if (!b) return;
+    const card = b.closest(".comentario");
+    const id = card.dataset.id;
+    try {
+      if (b.dataset.acao === "aprovar") {
+        await api(`/admin/api/comentarios/${id}/aprovar`, { method: "POST" });
+      } else if (b.dataset.acao === "excluir") {
+        if (!confirm("Excluir este comentário (e as respostas a ele)?")) return;
+        await api(`/admin/api/comentarios/${id}`, { method: "DELETE" });
+      } else if (b.dataset.acao === "responder") {
+        if (card.querySelector("form")) return;
+        card.insertAdjacentHTML("beforeend",
+          `<form><textarea required maxlength="3000" placeholder="Sua resposta (será publicada imediatamente)"></textarea>
+           <button class="acao ok" type="submit">Publicar resposta</button></form>`);
+        const form = card.querySelector("form");
+        form.querySelector("textarea").focus();
+        form.addEventListener("submit", async (ev) => {
+          ev.preventDefault();
+          try {
+            await api(`/admin/api/comentarios/${id}/responder`, { method: "POST", body: JSON.stringify({ texto: form.querySelector("textarea").value }) });
+            carregarComentarios(); carregarResumo();
+          } catch (err) { mostrarErro(err); }
+        });
+        return;
+      }
+      carregarComentarios(); carregarResumo();
+    } catch (err) { mostrarErro(err); }
+  });
+
+  carregarResumo();
+})();
+</script>
+</body>
+</html>

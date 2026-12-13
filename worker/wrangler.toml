@@ -1,0 +1,29 @@
+# Cloudflare Worker do blog: comentários + estatísticas de visita + painel.
+# Guia de instalação: worker/README.md
+name = "blog-api"
+main = "src/index.js"
+compatibility_date = "2025-10-01"
+
+# Banco de dados (D1/SQLite). Troque database_id pelo ID mostrado em
+# "npx wrangler d1 create blog".
+[[d1_databases]]
+binding = "DB"
+database_name = "blog"
+database_id = "7cf69db1-92b0-4e0a-b816-55a2b960ace4"
+migrations_dir = "migrations"
+
+[vars]
+# Sites que podem usar a API (separados por vírgula)
+ALLOWED_ORIGINS = "https://nunesabreu.dev,http://localhost:4000,http://127.0.0.1:4000"
+# Nome exibido nas suas respostas a comentários
+ADMIN_NAME = "Nunes"
+# Por quantos dias os acessos (com IP) ficam guardados
+RETENTION_DAYS = "365"
+
+# Segredos (não ficam neste arquivo): "npx wrangler secret put <NOME>"
+#   ADMIN_PASSWORD    senha do painel /admin (obrigatório)
+#   TURNSTILE_SECRET  chave secreta do Cloudflare Turnstile (opcional, antispam)
+
+# Limpeza diária dos acessos mais antigos que RETENTION_DAYS (03:00 em Brasília)
+[triggers]
+crons = ["0 6 * * *"]

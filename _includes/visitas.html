@@ -1,0 +1,49 @@
+<!-- Estatística própria de visitas (Cloudflare Worker em worker/).
+     Para não contar as suas próprias visitas, abra o blog uma vez com ?nao-contar
+     (e com ?contar para voltar a contar) em cada navegador que você usa. -->
+<script>
+(function () {
+  var api = '{{ site.blog_api.url }}'.replace(/\/+$/, '');
+  var CHAVE = 'blog-nao-contar';
+  try {
+    var q = location.search;
+    if (/[?&]nao-contar\b/.test(q)) localStorage.setItem(CHAVE, '1');
+    if (/[?&]contar\b/.test(q)) localStorage.removeItem(CHAVE);
+    if (localStorage.getItem(CHAVE)) return;
+  } catch (e) {}
+  if (navigator.webdriver) return;
+
+  var inicio = Date.now();
+  var visita = null;
+  var enviado = false;
+
+  fetch(api + '/api/v', {
+    method: 'POST',
+    keepalive: true,
+    headers: { 'Content-Type': 'text/plain' }, // evita a requisição extra de CORS
+    body: JSON.stringify({
+      p: location.pathname,
+      t: document.title,
+      r: document.referrer,
+      l: navigator.language,
+      s: screen.width + 'x' + screen.height
+    })
+  })
+    .then(function (r) { return r.json(); })
+    .then(function (d) { if (d && d.id) visita = d; })
+    .catch(function () {});
+
+  // Tempo na página: enviado uma vez, quando a pessoa sai ou troca de aba
+  function fim() {
+    if (enviado || !visita || !navigator.sendBeacon) return;
+    enviado = true;
+    navigator.sendBeacon(api + '/api/v/fim', JSON.stringify({
+      id: visita.id, k: visita.k, d: (Date.now() - inicio) / 1000
+    }));
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') fim();
+  });
+  window.addEventListener('pagehide', fim);
+})();
+</script>

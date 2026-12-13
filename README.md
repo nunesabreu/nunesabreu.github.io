@@ -13,6 +13,7 @@ docker compose up
 ```
 
 Abra <http://localhost:4000>. As alterações aparecem ao salvar. Rascunhos em `_drafts/` também são exibidos.
+Junto sobe a API de comentários e estatísticas em <http://localhost:8787> (painel em `/admin`, senha local `admin`).
 
 Para validar exatamente como o deploy faz (build de produção + verificação de links e HTML, sem publicar):
 
@@ -33,3 +34,4 @@ que gera o site e o publica no branch `gh-pages`. O domínio `nunesabreu.dev` es
 | `_tabs/` | Páginas do menu lateral (Sobre, Arquivo, etc.) |
 | `assets/img/` | Imagens — prefira WebP com até 1200 px de largura |
 | `_includes/comments/` | Provedor de comentários (definido em `comments.active` no `_config.yml`) |
+| `worker/` | API própria de comentários e estatísticas (Cloudflare Worker) — veja [worker/README.md](worker/README.md) |

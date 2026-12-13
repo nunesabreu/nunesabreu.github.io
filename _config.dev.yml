@@ -1,0 +1,7 @@
+# Sobrescreve o _config.yml só no ambiente local (docker compose up).
+# Aponta comentários e estatísticas para o Worker rodando em localhost:8787.
+comments:
+  active: 'proprio'
+
+blog_api:
+  url: 'http://localhost:8787'

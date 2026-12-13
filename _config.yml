@@ -88,9 +88,15 @@ avatar: '/assets/img/avatar3.jpg'
 toc: true
 
 comments:
-  active: ''        # Desativado: cusdis.com saiu do ar (dez/2026). Provedor de comentários (arquivo em _includes/comments/). Vazio desativa.
-  cusdis:
-    cusdis_app_id: d1b615c5-105a-4253-9f04-f3e34782df86 
+  # Provedor de comentários (arquivo em _includes/comments/). Vazio desativa.
+  # 'proprio' = Cloudflare Worker em worker/ (o cusdis.com saiu do ar em dez/2026)
+  active: 'proprio'
+
+# API própria (Cloudflare Worker em worker/): comentários e estatística de visitas.
+# Com url vazia, nada é carregado. Em desenvolvimento, _config.dev.yml aponta para o Worker local.
+blog_api:
+  url: 'https://blog-api.nunesabreu.workers.dev'
+  turnstile_site_key: ''  # opcional: chave pública do Cloudflare Turnstile (antispam)
 
 
 # Self-hosted static assets, optional › https://github.com/cotes2020/chirpy-static-assets
@@ -176,6 +182,8 @@ exclude:
   - package*.json
   - vendor
   - docker-compose.yml
+  - worker
+  - _config.dev.yml
 
 jekyll-archives:
   enabled: [categories, tags]

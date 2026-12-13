@@ -1,0 +1,213 @@
+<!-- Comentários próprios (Cloudflare Worker em worker/): sem login, com moderação -->
+<section id="comentarios" class="comentarios mt-5 border-top pt-4"
+  data-api="{{ site.blog_api.url }}"
+  data-pagina="{{ page.id }}"
+  data-url="{{ site.url }}{{ site.baseurl }}{{ page.url }}"
+  data-titulo="{{ page.title | escape }}">
+  <h3 class="mb-4"><i class="far fa-comments fa-fw"></i> Comentários</h3>
+
+  <div class="comentarios-lista" aria-live="polite"><p class="text-muted">Carregando comentários…</p></div>
+
+  <form class="comentarios-form" novalidate>
+    <h4 class="comentarios-form-titulo">Deixe seu comentário</h4>
+    <div class="comentarios-respondendo" hidden>
+      Respondendo a <strong></strong>
+      <button type="button" class="comentarios-cancelar">cancelar</button>
+    </div>
+    <div class="comentarios-campos">
+      <label><span>Nome *</span>
+        <input name="nome" required minlength="2" maxlength="50" autocomplete="name">
+      </label>
+      <label><span>E-mail <small class="text-muted">(opcional, não é publicado)</small></span>
+        <input name="email" type="email" maxlength="120" autocomplete="email">
+      </label>
+    </div>
+    <label><span>Comentário *</span>
+      <textarea name="texto" required minlength="2" maxlength="3000" rows="4"></textarea>
+    </label>
+    <!-- Campo isca contra robôs: fica invisível para pessoas -->
+    <label class="comentarios-isca" aria-hidden="true">Site
+      <input name="site" tabindex="-1" autocomplete="off">
+    </label>
+    {% if site.blog_api.turnstile_site_key and site.blog_api.turnstile_site_key != empty %}
+    <div class="cf-turnstile" data-sitekey="{{ site.blog_api.turnstile_site_key }}" data-language="pt-br" data-theme="auto"></div>
+    {% endif %}
+    <div class="comentarios-rodape">
+      <button type="submit" class="btn btn-primary">Enviar</button>
+      <small class="text-muted">
+        Os comentários são publicados após aprovação.
+        <a href="{{ '/privacidade/' | relative_url }}">Privacidade</a>
+      </small>
+    </div>
+    <p class="comentarios-status" role="status"></p>
+  </form>
+</section>
+
+{% if site.blog_api.turnstile_site_key and site.blog_api.turnstile_site_key != empty %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}
+
+<script>
+(function () {
+  var raiz = document.getElementById('comentarios');
+  var api = raiz.dataset.api.replace(/\/+$/, '');
+  var lista = raiz.querySelector('.comentarios-lista');
+  var form = raiz.querySelector('.comentarios-form');
+  var status = form.querySelector('.comentarios-status');
+  var respondendo = form.querySelector('.comentarios-respondendo');
+  var respostaA = null;
+  var fmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeStyle: 'short' });
+
+  // Lembra nome e e-mail para o próximo comentário
+  try {
+    var salvo = JSON.parse(localStorage.getItem('comentario-autor') || '{}');
+    if (salvo.nome) form.nome.value = salvo.nome;
+    if (salvo.email) form.email.value = salvo.email;
+  } catch (e) {}
+
+  function el(tag, classe, texto) {
+    var e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto !== undefined) e.textContent = texto; // textContent: nunca interpreta HTML
+    return e;
+  }
+
+  function cartao(c) {
+    var art = el('article', 'comentario' + (c.is_admin ? ' comentario-autor' : ''));
+    var topo = el('div', 'comentario-topo');
+    topo.appendChild(el('strong', null, c.author));
+    if (c.is_admin) topo.appendChild(el('span', 'comentario-selo', 'autor'));
+    var data = el('time', 'text-muted', fmt.format(new Date(c.created_at)));
+    data.dateTime = new Date(c.created_at).toISOString();
+    topo.appendChild(data);
+    art.appendChild(topo);
+    art.appendChild(el('p', 'comentario-texto', c.content));
+    return art;
+  }
+
+  function renderizar(itens) {
+    lista.innerHTML = '';
+    if (!itens.length) {
+      lista.appendChild(el('p', 'text-muted', 'Ainda não há comentários. Seja o primeiro!'));
+      return;
+    }
+    var raizes = itens.filter(function (c) { return !c.parent_id; });
+    raizes.forEach(function (c) {
+      var art = cartao(c);
+      var responder = el('button', 'comentario-responder', 'Responder');
+      responder.type = 'button';
+      responder.addEventListener('click', function () {
+        respostaA = c.id;
+        respondendo.hidden = false;
+        respondendo.querySelector('strong').textContent = c.author;
+        form.texto.focus();
+      });
+      art.appendChild(responder);
+      var respostas = itens.filter(function (r) { return r.parent_id === c.id; });
+      if (respostas.length) {
+        var sub = el('div', 'comentario-respostas');
+        respostas.forEach(function (r) { sub.appendChild(cartao(r)); });
+        art.appendChild(sub);
+      }
+      lista.appendChild(art);
+    });
+  }
+
+  function carregar() {
+    fetch(api + '/api/comentarios?pagina=' + encodeURIComponent(raiz.dataset.pagina))
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(renderizar)
+      .catch(function () {
+        lista.innerHTML = '';
+        lista.appendChild(el('p', 'text-muted', 'Não foi possível carregar os comentários agora.'));
+      });
+  }
+
+  raiz.querySelector('.comentarios-cancelar').addEventListener('click', function () {
+    respostaA = null;
+    respondendo.hidden = true;
+  });
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    var botao = form.querySelector('button[type=submit]');
+    botao.disabled = true;
+    status.className = 'comentarios-status';
+    status.textContent = 'Enviando…';
+
+    var tokenTurnstile = form.querySelector('[name="cf-turnstile-response"]');
+    fetch(api + '/api/comentarios', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        pagina: raiz.dataset.pagina,
+        url: raiz.dataset.url,
+        titulo: raiz.dataset.titulo,
+        nome: form.nome.value,
+        email: form.email.value,
+        texto: form.texto.value,
+        site: form.site.value,
+        resposta: respostaA,
+        turnstile: tokenTurnstile ? tokenTurnstile.value : undefined
+      })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.d.erro || 'Erro ao enviar.');
+        try { localStorage.setItem('comentario-autor', JSON.stringify({ nome: form.nome.value, email: form.email.value })); } catch (e) {}
+        form.texto.value = '';
+        respostaA = null;
+        respondendo.hidden = true;
+        status.classList.add('ok');
+        status.textContent = 'Obrigado! Seu comentário foi enviado e aparecerá após a aprovação.';
+      })
+      .catch(function (e) {
+        status.classList.add('erro');
+        status.textContent = e.message || 'Não foi possível enviar. Tente novamente.';
+      })
+      .finally(function () {
+        botao.disabled = false;
+        if (window.turnstile) window.turnstile.reset();
+      });
+  });
+
+  carregar();
+})();
+</script>
+
+<style>
+  .comentarios h3 { font-size: 1.25rem; font-weight: 600; }
+  .comentarios-lista { margin-bottom: 2rem; }
+  .comentario { padding: .9rem 0; border-bottom: 1px solid var(--main-border-color); }
+  .comentario:last-child { border-bottom: none; }
+  .comentario-topo { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; margin-bottom: .35rem; }
+  .comentario-topo strong { color: var(--heading-color); }
+  .comentario-topo time { font-size: .85rem; }
+  .comentario-selo {
+    font-size: .7rem; padding: 0 .45rem; border-radius: 1rem; border: 1px solid var(--link-color); color: var(--link-color);
+  }
+  .comentario-texto { white-space: pre-wrap; word-break: break-word; margin: 0 0 .4rem; color: var(--text-color); }
+  .comentario-responder, .comentarios-cancelar {
+    background: none; border: none; padding: 0; color: var(--link-color); font-size: .85rem; cursor: pointer;
+  }
+  .comentario-respostas { margin: .5rem 0 0 1.25rem; padding-left: 1rem; border-left: 2px solid var(--main-border-color); }
+  .comentario-respostas .comentario { padding: .6rem 0; }
+  .comentarios-form { display: grid; gap: .9rem; margin-bottom: 2rem; }
+  .comentarios-form-titulo { font-size: 1.05rem; font-weight: 600; margin: 0; }
+  .comentarios-form label { display: grid; gap: .3rem; margin: 0; font-size: .9rem; color: var(--text-color); }
+  .comentarios-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .9rem; }
+  .comentarios-form input, .comentarios-form textarea {
+    width: 100%; padding: .5rem .7rem; border-radius: .4rem; font: inherit;
+    color: var(--text-color); background: var(--main-wrapper-bg); border: 1px solid var(--main-border-color);
+  }
+  .comentarios-form input:focus, .comentarios-form textarea:focus {
+    outline: none; border-color: var(--input-focus-border-color, var(--link-color));
+  }
+  .comentarios-form textarea { resize: vertical; min-height: 6rem; }
+  .comentarios-isca { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .comentarios-rodape { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+  .comentarios-status { margin: 0; min-height: 1.2em; font-size: .9rem; }
+  .comentarios-status.ok { color: #53c556; }
+  .comentarios-status.erro { color: #f2615c; }
+</style>

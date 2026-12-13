@@ -1,0 +1,12 @@
+{
+  "name": "blog-api",
+  "private": true,
+  "description": "Comentários e estatísticas de visita do Blog do Nu (Cloudflare Worker + D1)",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply blog --local && wrangler dev",
+    "deploy": "wrangler d1 migrations apply blog --remote && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

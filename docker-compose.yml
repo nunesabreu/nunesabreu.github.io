@@ -1,10 +1,13 @@
-# Ambiente local do blog, sem precisar instalar Ruby na máquina.
+# Ambiente local do blog, sem precisar instalar Ruby nem Node na máquina.
 #
-#   docker compose up                 -> servidor em http://localhost:4000 (recarrega ao salvar)
+#   docker compose up        -> blog em http://localhost:4000 (recarrega ao salvar)
+#                               API em http://localhost:8787 e painel em http://localhost:8787/admin
+#                               (usuário: qualquer um, senha: admin — só no ambiente local)
 #   docker compose run --rm blog bash tools/deploy.sh --dry-run
 #       -> build de produção + verificação de links/HTML, exatamente como o GitHub faz (não publica nada)
 #
-# As gems ficam em vendor/bundle (ignorado pelo git), então só a primeira execução é demorada.
+# As gems ficam em vendor/bundle e os pacotes do Worker em worker/node_modules (ambos ignorados pelo git).
+# O banco local do Worker fica em worker/.wrangler/ — apague a pasta para começar do zero.
 services:
   blog:
     image: ruby:3.3
@@ -19,5 +22,26 @@ services:
       - "4000:4000"     # site
       - "35729:35729"   # livereload
     entrypoint: ["bash", "-c", "bundle install --quiet && exec \"$$@\"", "--"]
-    command: ["bundle", "exec", "jekyll", "serve", "-H", "0.0.0.0", "--livereload", "--drafts"]
+    command: ["bundle", "exec", "jekyll", "serve", "-H", "0.0.0.0", "--livereload", "--drafts",
+              "--config", "_config.yml,_config.dev.yml"]
 
+  api:
+    image: node:22
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /site/worker
+    volumes:
+      - .:/site
+    environment:
+      HOME: /tmp
+      CI: "true"                      # sem perguntas interativas do wrangler
+      WRANGLER_SEND_METRICS: "false"
+    ports:
+      - "8787:8787"
+    command:
+      - bash
+      - -c
+      - |
+        [ -f .dev.vars ] || printf 'ADMIN_PASSWORD=admin\n' > .dev.vars
+        npm install --no-audit --no-fund --loglevel=error
+        npx wrangler d1 migrations apply blog --local
+        exec npx wrangler dev --ip 0.0.0.0 --port 8787

@@ -56,6 +56,10 @@ layout: compress
 
     {% include js-selector.html %}
 
+    {% if site.blog_api.url and site.blog_api.url != empty %}
+      {% include visitas.html %}
+    {% endif %}
+
   </body>
 
 </html>
