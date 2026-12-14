@@ -1,0 +1,6 @@
+User-agent: *
+
+Disallow: /norobots/
+Disallow: /admin/
+
+Sitemap: https://nunesabreu.dev/sitemap.xml
