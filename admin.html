@@ -1,0 +1,21 @@
+---
+# Atalho para o painel de comentários e visitas (Cloudflare Worker em worker/)
+layout: null
+permalink: /admin/
+sitemap: false
+---
+{%- assign painel = site.blog_api.url | append: '/admin' -%}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="refresh" content="0; url={{ painel }}">
+  <link rel="canonical" href="{{ painel }}">
+  <title>Painel</title>
+</head>
+<body>
+  <p>Abrindo o <a href="{{ painel }}">painel</a>…</p>
+  <script>location.replace({{ painel | jsonify }});</script>
+</body>
+</html>
