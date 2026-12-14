@@ -67,6 +67,23 @@ Os comandos abaixo rodam dentro de `worker/`, na sua máquina (precisa do Node, 
 Depois de alterar o código: `cd worker && npm run deploy`.
 Se criar uma nova migração em `migrations/`, o mesmo comando a aplica.
 
+## Aviso por e-mail de comentário novo
+
+Usa o [Resend](https://resend.com) (grátis até 3.000 e-mails/mês). Sem verificar domínio, o Resend
+só envia para o e-mail da própria conta — o que basta para avisar você.
+
+1. Crie a conta em <https://resend.com/signup> **com o e-mail que deve receber os avisos**.
+2. Em **API Keys → Create API Key**, crie uma chave com permissão *Sending access*.
+3. Grave os dois segredos (cada comando pede o valor):
+
+   ```bash
+   npx wrangler secret put RESEND_API_KEY
+   npx wrangler secret put NOTIFY_EMAIL
+   ```
+
+O aviso traz autor, e-mail, IP, local, o texto e um botão para o painel. Responder ao e-mail
+escreve direto para quem comentou (quando a pessoa informou o e-mail). Sem esses segredos, nada é enviado.
+
 ## Opcional: antispam com Turnstile
 
 O formulário já tem um campo isca e um limite de 3 comentários a cada 10 minutos por IP.

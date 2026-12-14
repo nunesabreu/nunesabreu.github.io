@@ -60,7 +60,7 @@ async function route(request, env, ctx) {
     if (path === "/api/v" && method === "POST") res = await registerVisit(request, env);
     else if (path === "/api/v/fim" && method === "POST") res = await registerDuration(request, env);
     else if (path === "/api/comentarios" && method === "GET") res = await listComments(url, env);
-    else if (path === "/api/comentarios" && method === "POST") res = await createComment(request, env);
+    else if (path === "/api/comentarios" && method === "POST") res = await createComment(request, env, ctx);
     else res = json({ erro: "Não encontrado" }, 404);
 
     for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
@@ -191,7 +191,7 @@ async function listComments(url, env) {
   return json(results, 200, { "Cache-Control": "no-store" });
 }
 
-async function createComment(request, env) {
+async function createComment(request, env, ctx) {
   const body = await readJson(request);
   if (!body) return json({ erro: "Dados inválidos" }, 400);
 
@@ -228,15 +228,29 @@ async function createComment(request, env) {
 
   // Resposta: só a um comentário aprovado da mesma página (um nível de profundidade)
   let parentId = null;
+  let parentAuthor = null;
   if (body.resposta) {
     const parent = await env.DB.prepare(
-      "SELECT id, parent_id FROM comments WHERE id = ? AND page_id = ? AND approved = 1"
+      "SELECT id, parent_id, author FROM comments WHERE id = ? AND page_id = ? AND approved = 1"
     )
       .bind(Number(body.resposta), page)
       .first();
     if (!parent) return json({ erro: "Comentário respondido não encontrado." }, 400);
     parentId = parent.parent_id || parent.id;
+    parentAuthor = parent.author;
   }
+
+  const comment = {
+    pageTitle: clip(body.titulo, 200),
+    pageUrl: clip(body.url, 500),
+    author,
+    email,
+    content,
+    parentAuthor,
+    ip,
+    country: request.cf?.country || null,
+    city: request.cf?.city || null,
+  };
 
   await env.DB.prepare(
     `INSERT INTO comments (page_id, page_url, page_title, parent_id, author, email, content,
@@ -258,7 +272,60 @@ async function createComment(request, env) {
     )
     .run();
 
+  // Aviso por e-mail em segundo plano: não atrasa nem derruba o envio do comentário
+  ctx.waitUntil(notifyNewComment(env, request.url, comment));
+
   return json({ ok: true, pendente: true }, 201);
+}
+
+/**
+ * Envia um e-mail avisando do comentário novo, pela API do Resend (https://resend.com).
+ * Só funciona com os segredos RESEND_API_KEY e NOTIFY_EMAIL definidos; sem eles, não faz nada.
+ */
+async function notifyNewComment(env, requestUrl, c) {
+  if (!env.RESEND_API_KEY || !env.NOTIFY_EMAIL) return;
+  try {
+    const painel = new URL("/admin", requestUrl).href;
+    const pagina = c.pageTitle || c.pageUrl || "um post";
+    const local = [c.city, c.country].filter(Boolean).join(", ");
+    const de = [c.email, c.ip && `IP ${c.ip}`, local].filter(Boolean).join(" · ");
+
+    const html = `
+      <div style="font-family: system-ui, sans-serif; font-size: 15px; line-height: 1.5; color: #191919; max-width: 600px">
+        <p style="margin: 0 0 4px"><strong>${escapeHtml(c.author)}</strong>
+          ${c.parentAuthor ? `respondeu a <strong>${escapeHtml(c.parentAuthor)}</strong>` : "comentou"} em
+          ${c.pageUrl ? `<a href="${escapeHtml(c.pageUrl)}">${escapeHtml(pagina)}</a>` : escapeHtml(pagina)}</p>
+        <p style="margin: 0 0 16px; color: #666; font-size: 13px">${escapeHtml(de)}</p>
+        <blockquote style="margin: 0 0 20px; padding: 12px 16px; background: #f4f4f4; border-left: 3px solid #257de0; white-space: pre-wrap">${escapeHtml(c.content)}</blockquote>
+        <p style="margin: 0"><a href="${escapeHtml(painel)}" style="display: inline-block; padding: 8px 16px; background: #257de0; color: #fff; border-radius: 6px; text-decoration: none">Moderar no painel</a></p>
+        <p style="margin: 16px 0 0; color: #666; font-size: 13px">O comentário só aparece no blog depois de aprovado.</p>
+      </div>`;
+
+    const text =
+      `${c.author} ${c.parentAuthor ? `respondeu a ${c.parentAuthor}` : "comentou"} em ${pagina}\n` +
+      `${c.pageUrl || ""}\n${de}\n\n${c.content}\n\nModerar: ${painel}\n`;
+
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: env.NOTIFY_FROM || "Blog do Nu <onboarding@resend.dev>",
+        to: [env.NOTIFY_EMAIL],
+        // Responder ao e-mail já escreve para quem comentou (se informou o e-mail)
+        ...(c.email ? { reply_to: c.email } : {}),
+        subject: `Novo comentário de ${c.author} em ${pagina}`.slice(0, 200),
+        html,
+        text,
+      }),
+    });
+    if (!res.ok) console.error("Falha ao enviar aviso por e-mail:", res.status, await res.text());
+  } catch (err) {
+    console.error("Falha ao enviar aviso por e-mail:", err);
+  }
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 }
 
 async function verifyTurnstile(secret, token, ip) {

@@ -23,6 +23,9 @@ RETENTION_DAYS = "365"
 # Segredos (não ficam neste arquivo): "npx wrangler secret put <NOME>"
 #   ADMIN_PASSWORD    senha do painel /admin (obrigatório)
 #   TURNSTILE_SECRET  chave secreta do Cloudflare Turnstile (opcional, antispam)
+#   RESEND_API_KEY    chave da API do Resend, para o aviso de comentário novo (opcional)
+#   NOTIFY_EMAIL      e-mail que recebe o aviso (opcional; segredo para não expor no repositório)
+#   NOTIFY_FROM       remetente (opcional; padrão "Blog do Nu <onboarding@resend.dev>")
 
 # Limpeza diária dos acessos mais antigos que RETENTION_DAYS (03:00 em Brasília)
 [triggers]
