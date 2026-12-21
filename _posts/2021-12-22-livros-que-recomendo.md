@@ -9,6 +9,10 @@ image:
     src: /assets/img/book.jpg
 ---
 
+- [O Massacre da Família Hope](https://www.amazon.com.br/dp/8551009834): Pai, mãe e uma filha assassinados. A única sobrevivente e principal suspeita é a filha mais velha que, décadas depois, está paralisada, não fala e consegue mexer apenas uma mão. Ocorre que uma das cuidadoras tem a ideia de tentar se comunicar com ela utilizando uma máquina de escrever. Dá certo. A trama gira em torno de descobrir o que realmente aconteceu naquele dia. O autor consegue prender o leitor do início ao fim e surpreender até a última página.
+
+- [Devoradores de Estrelas](https://www.amazon.com.br/dp/B094RCZF5V): Quando estava terminando o livro, descobri que o filme estava em cartaz nos cinemas. Corri para assistir. Gostei bastante. O autor faz questão de justificar todas as situações com detalhes de física, o que torna o livro ainda mais interessante.
+
 - [Origem](https://www.amazon.com.br/dp/6555658142): Pela cronologia, esse é o livro 5 das aventuras do personagem Robert Langdon. A trama gira em torno de discussões existenciais, quando um cientista da computação diz ter conseguido responder às perguntas "De onde viemos ?" e "Para onde vamos ?". Não achei tão empolgante quanto os dois anteriores.
 
 - [O Símbolo Perdido](https://www.amazon.com.br/dp/6555650699): Robert Langdon está em Washington, em mais uma grande aventura, intimamente relacionada aos rituais maçons. Aqui ocorrem assassinatos e cenas de tortura, com final surpreendente.
