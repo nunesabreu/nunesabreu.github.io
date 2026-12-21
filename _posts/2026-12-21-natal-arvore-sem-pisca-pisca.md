@@ -18,7 +18,7 @@ toc: false
 reading_time: true
 ---
 
-Certa vez, penduramos nossas lembranças em uma árvore de Natal. Eram enfeites de vidro que refletiam a luz, cada um à sua maneira, revelando uma beleza única.
+[Certa vez, penduramos nossas lembranças em uma árvore de Natal. Eram enfeites de vidro que refletiam a luz, cada um à sua maneira, revelando uma beleza única.]({% post_url 2025-12-22-natal-enfeites-de-vidro %})
 
 Este ano, porém, a mesma árvore está meio murcha, meio torta. Alguns enfeites se quebraram pelo caminho. Alguns “presentes”, aquelas pessoas que eram presença em nossas vidas, foram embora. E a estrela no alto, que deveria nos guiar, parece escondida atrás de uma nuvem.
 
