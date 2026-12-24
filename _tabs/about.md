@@ -7,7 +7,7 @@ icon: fas fa-archive
 order: 4
 ---
 ![](/assets/img/avatar3.jpg)
-Meu nome é Nunes Aguiar de Abreu. Isso mesmo: "Nunes" é o nome, nesse caso.. 
+Meu nome é Nunes. Isso mesmo: "Nunes" é o nome, nesse caso.. 
 Moro no litoral de Santa Catarina.
 
 Desde sempre a tecnologia me fascinou. Me sentia instigado a descobrir como as coisas funcionavam. Então, minha vida acadêmica seguiu essa tendência: cursei eletrônica, Manutenção em equipamentos Médico-Hospitalares, Administração de Empresas e Sistemas de Informação.
